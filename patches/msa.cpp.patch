@@ -1,7 +1,7 @@
-diff --git a/src/msa.cpp b/src/msa.cpp
-index 83aae7e..db28fe7 100644
---- a/src/msa.cpp
-+++ b/src/msa.cpp
+diff --git a/a/src/msa.cpp b/b/src/msa.cpp
+index 83aae7e..68e5174 100644
+--- a/a/src/msa.cpp
++++ b/b/src/msa.cpp
 @@ -14,9 +14,12 @@ Authors: Sebastian Deorowicz, Agnieszka Debudaj-Grabysz, Adam Gudys
  #include "./tree/UPGMA.h"
  #include "./tree/NeighborJoining.h"
@@ -38,6 +38,27 @@ index 83aae7e..db28fe7 100644
  	}
  
  	prof_1.CalculateCountersScores();
+@@ -692,9 +695,9 @@ bool CFAMSA::alignProfiles(vector<CGappedSequence>& p1, vector<CGappedSequence>&
+ 	
+ 	uint32_t no_rows_per_box = 4;
+ 
+-	refresh::active_thread_pool_v2 atp(1, 1);
++	uint32_t nt = params.n_threads > 0 ? params.n_threads : 1;
+ 
+-	final_profile = new CProfile(&prof_1, &prof_2, &params, 1, no_rows_per_box, &atp);
++	final_profile = new CProfile(&prof_1, &prof_2, &params, nt, no_rows_per_box, &atp);
+ 	if (!final_profile) {
+ 		return false;
+ 	}
+@@ -704,7 +707,7 @@ bool CFAMSA::alignProfiles(vector<CGappedSequence>& p1, vector<CGappedSequence>&
+ 
+ 	timers[TIMER_REFINMENT].StartTimer();
+ 	LOG_VERBOSE << "Computing refinement...";
+-	if (!RefineAlignment(final_profile, 1))
++	if (!RefineAlignment(final_profile, nt))
+ 		return false;
+ 	LOG_VERBOSE << "[OK]" << endl;
+ 	timers[TIMER_REFINMENT].StopTimer();
 @@ -714,5 +717,5 @@ bool CFAMSA::alignProfiles(vector<CGappedSequence>& p1, vector<CGappedSequence>&
  		statistics.put("time.refinement", timers[TIMER_REFINMENT].GetElapsedTime());
  	}
