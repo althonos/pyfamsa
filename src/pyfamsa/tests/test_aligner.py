@@ -171,6 +171,25 @@ class TestAlignProfiles(unittest.TestCase):
             self.assertEqual(expected.id, actual.id.decode())
             self.assertEqual(expected.seq, actual.sequence.decode())
 
+    def test_terminal_overhang_last_column(self):
+        a1 = Alignment([
+            GappedSequence(b"a1", b"ACDE"),
+            GappedSequence(b"a2", b"ACDE"),
+        ])
+        a2 = Alignment([
+            GappedSequence(b"b1", b"ACDEF"),
+            GappedSequence(b"b2", b"ACDEF"),
+        ])
+        aligner = Aligner(threads=1, refine=False)
+        alignment = aligner.align_profiles(a1, a2)
+        by_id = {seq.id: seq.sequence for seq in alignment}
+        self.assertEqual(by_id, {
+            b"a1": b"ACDE-",
+            b"a2": b"ACDE-",
+            b"b1": b"ACDEF",
+            b"b2": b"ACDEF",
+        })
+
 
 class TestBuildTree(unittest.TestCase, _Test):
 
