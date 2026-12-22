@@ -91,7 +91,6 @@ macro(cython_extension _name)
         --depfile
         -I "${CYTHON_HEADERS_DIR}"
         -I "${SCORING_MATRICES_PATH}"
-        -I "${PYOPAL_PATH}"
         ${CYTHON_DIRECTIVES}
     MAIN_DEPENDENCY
       ${_name}.pyx
@@ -112,7 +111,7 @@ macro(cython_extension _name)
     python_add_library(${_target} MODULE WITH_SOABI ${_name}.pyx ${_name}.cpp ${CYTHON_EXTENSION_EXTRA_SOURCES})
   endif()
   set_target_properties(${_target} PROPERTIES OUTPUT_NAME ${_name} )
-  target_include_directories(${_target} AFTER PUBLIC ${PYOPAL_PATH} ${CMAKE_CURRENT_SOURCE_DIR})
+  target_include_directories(${_target} AFTER PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_link_libraries(${_target} PUBLIC ${CYTHON_EXTENSION_LINKS})
   target_precompile_headers(${_target} PRIVATE ${PYSTATE_PATCH_H})
   if(HAVE_PYINTERPRETERSTATE_GETID)
