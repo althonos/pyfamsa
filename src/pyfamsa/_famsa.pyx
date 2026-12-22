@@ -72,6 +72,10 @@ from famsa.utils.memory_monotonic cimport memory_monotonic_safe
 
 from scoring_matrices.lib cimport ScoringMatrix
 
+cdef extern from "<ctype.h>" nogil:
+    int isalpha(int)
+    int tolower(int)
+
 # --- Python imports ---------------------------------------------------------
 
 import datetime
@@ -274,10 +278,14 @@ cdef class Sequence:
                     mem[j] = mapping_table[cseq.data[i]]
                 j += 1
 
-            for j in range(cseq.extra_symbols.size()):
-                extra = &cseq.extra_symbols[j]
+            for i in range(cseq.extra_symbols.size()):
+                extra = &cseq.extra_symbols[i]
                 assert extra.first < cseq.length
                 mem[extra.first] = extra.second
+
+            for i in range(j):
+                if isalpha(mem[i]) and not cseq.uppercase[i]:
+                    mem[i] = tolower(mem[i])
 
         return seq
 
