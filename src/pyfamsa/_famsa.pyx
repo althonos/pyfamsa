@@ -260,20 +260,24 @@ cdef class Sequence:
         cseq = self._cseq.get()
         seq = PyBytes_FromStringAndSize(NULL, cseq.length)
         mem = PyBytes_AsString(seq)
+        j   = 0
 
         with nogil:
             for i in range(cseq.length):
                 if cseq.data[i] == GUARD:
                     continue
                 elif cseq.data[i] == GAP:
-                    mem[0] = b'-'
+                    assert j < cseq.length
+                    mem[j] = b'-'
                 else:
-                    mem[0] = mapping_table[cseq.data[i]]
-                mem += 1
+                    assert j < cseq.length
+                    mem[j] = mapping_table[cseq.data[i]]
+                j += 1
 
             for j in range(cseq.extra_symbols.size()):
                 extra = &cseq.extra_symbols[j]
-                mem[extra.first + 1] = extra.second
+                assert extra.first < cseq.length
+                mem[extra.first] = extra.second
 
         return seq
 
