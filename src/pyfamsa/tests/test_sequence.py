@@ -26,6 +26,13 @@ class TestSequence(unittest.TestCase):
         with self.assertRaises(ValueError):
             seq = Sequence(b"", b"")
 
+    def test_extra_symbols(self):
+        seq = Sequence(b"a", b"MKQAEWWUGGA")
+        self.assertEqual(seq.sequence, b"MKQAEWWUGGA")
+
+    def test_case_consistency(self):
+        seq = Sequence(b"b", b"MkQAeWwUuGa")
+        self.assertEqual(seq.sequence, b"MkQAeWwUuGa")
 
 class TestGappedSequence(unittest.TestCase):
 
@@ -34,3 +41,11 @@ class TestGappedSequence(unittest.TestCase):
         self.assertEqual(seq1.sequence, b"MY-YK")
         seq2 = GappedSequence(b"test", b"--MYYK")
         self.assertEqual(seq2.sequence, b"--MYYK")
+
+    def test_extra_symbols(self):
+        seq = GappedSequence(b"a", b"MKQ--AEWWUG--GA")
+        self.assertEqual(seq.sequence, b"MKQ--AEWWUG--GA")
+
+    def test_case_consistency(self):
+        seq = GappedSequence(b"a", b"-MkQAe---Ww-U-uGa")
+        self.assertEqual(seq.sequence, b"-MkQAe---Ww-U-uGa")
