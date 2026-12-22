@@ -45,7 +45,7 @@ from cpython.unicode cimport (
     PyUnicode_FromStringAndSize
 )
 
-from libc.stdint cimport uint32_t, SIZE_MAX
+from libc.stdint cimport uint32_t, uint64_t, SIZE_MAX
 from libc.string cimport memset
 from libc.math cimport roundf
 from libcpp cimport bool
@@ -251,7 +251,7 @@ cdef class Sequence:
         """
         # code from `CSequence::DecodeSequence`
         cdef uint32_t               i
-        cdef uint32_t               j
+        cdef uint64_t               j
         cdef bytes                  seq
         cdef char*                  mem
         cdef const CSequence*       cseq
@@ -368,6 +368,7 @@ cdef class GappedSequence:
         """
         # code from `CSequence::DecodeSequence` without inplace modification
         cdef uint32_t               i
+        cdef uint64_t               j
         cdef char                   symbol
         cdef const CGappedSequence* gseq
         cdef bytes                  seq
@@ -380,19 +381,22 @@ cdef class GappedSequence:
         with nogil:
 
             # starting gaps
-            memset(mem, b'-', gseq.n_gaps[0])
-            mem += gseq.n_gaps[0]
+            assert j < gseq.gapped_size
+            memset(mem + j, b'-', gseq.n_gaps[0])
+            j += gseq.n_gaps[0]
 
             for i in range(1, gseq.size+1):
                 symbol = mapping_table[gseq.symbols[i]]
                 if not gseq.uppercase[i - 1]:
                     symbol += 32
 
-                mem[0] = symbol
-                mem += 1
+                assert j < gseq.gapped_size
+                mem[j] = symbol
+                j += 1
 
-                memset(mem, b'-', gseq.n_gaps[i])
-                mem += gseq.n_gaps[i]
+                assert j < gseq.gapped_size
+                memset(mem + j, b'-', gseq.n_gaps[i])
+                j += gseq.n_gaps[i]
 
         return seq
 
