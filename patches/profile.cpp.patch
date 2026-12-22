@@ -1,8 +1,32 @@
 diff --git a/src/core/profile.cpp b/src/core/profile.cpp
-index e1e9df2..ef874f8 100644
+index e1e9df2..a5c5c8b 100644
 --- a/src/core/profile.cpp
 +++ b/src/core/profile.cpp
-@@ -1474,10 +1474,10 @@ score_t CProfile::CalculateTotalScore(void)
+@@ -331,10 +331,7 @@ void CProfile::AppendRawSequence(const CGappedSequence &gs)
+ 	// Check that the sequence is of correct length
+ 	if(data.empty())
+ 	{
+-		if(*(gs.symbols) != GUARD)
+-			width = gs.gapped_size;
+-		else
+-			width = gs.gapped_size - 1;
++		width = gs.gapped_size;
+ 		counters.resize(width + 1);
+ 		counters.set_zeros(params->instruction_set);
+ 		scores.resize(width + 1);
+@@ -343,10 +340,7 @@ void CProfile::AppendRawSequence(const CGappedSequence &gs)
+ 	else
+ 	{
+ 		size_t curr_size;
+-		if(*(gs.symbols) != GUARD)
+-			curr_size = gs.gapped_size;
+-		else
+-			curr_size = gs.gapped_size - 1;
++		curr_size = gs.gapped_size;
+ 		if (curr_size != width)
+ 			assert(0);
+ 	}
+@@ -1474,10 +1468,10 @@ score_t CProfile::CalculateTotalScore(void)
  	// Gaps of length 2
  	if(gap_len_active[2])
  		for (i = 1; i <= (int) width - 1; ++i)
