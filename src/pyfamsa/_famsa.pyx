@@ -931,8 +931,6 @@ cdef class Aligner:
         # validate sequences
         for i in range(seqvec.size()):
             cseq = &seqvec[i]
-            if not cseq.extra_symbols.empty():
-                raise ValueError(f"invalid character in sequence {i}: {chr(cseq.extra_symbols[0].second)!r} at position {cseq.extra_symbols[0].first}")
             for j in range(cseq.length):
                 s = cseq.data[j]
                 if not mask[s]:
