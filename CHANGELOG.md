@@ -6,7 +6,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 
 ## [Unreleased]
-[Unreleased]: https://github.com/althonos/pyfamsa/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/althonos/pyfamsa/compare/v0.7.1...HEAD
+
+
+## [v0.7.1] - 2026-12-23
+[v0.7.1]: https://github.com/althonos/pyfamsa/compare/v0.7.0...v0.7.1
+
+### Fixed
+- Unitialized read in `profile.cpp` from FAMSA ([#12](https://github.com/althonos/pyfamsa/issues/12), by [@vagkaratzas](https://github.com/vagkaratzas)).
+- Off-by-one issue in `Aligner.align_profiles` ([#11](https://github.com/althonos/pyfamsa/pull/11), by [@MrTomRod](https://github.com/MrTomRod)).
+- `Aligner.align_profiles` internally ignoring `threads` ([#11](https://github.com/althonos/pyfamsa/pull/11), by [@MrTomRod](https://github.com/MrTomRod)).
+- Incorrect compile-time definition of AVX1 headers ([#11](https://github.com/althonos/pyfamsa/pull/11), by [@MrTomRod](https://github.com/MrTomRod)).
+- Out-of-bounds write in `Sequence.sequence` ([#10](https://github.com/althonos/pyfamsa/issues/10)).
+- Avoid `memset` past of buffer end in `GappedSequence.sequence` decoder code.
+
+### Changed
+- Support encoding and decoding extra symbols in `Sequence` and `GappedSequence` ([#10](https://github.com/althonos/pyfamsa/issues/10)).
+- Support aligning sequences wiht extra symbols ([#10](https://github.com/althonos/pyfamsa/issues/10)).
 
 
 ## [v0.7.0] - 2026-01-05
