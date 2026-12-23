@@ -127,6 +127,15 @@ class TestAlign(unittest.TestCase, _Test):
         self.assertEqual(len(alignment), 1)
         self.assertEqual(alignment[0].sequence, b"ATGC")
 
+    def test_noncanonical_symbols(self):
+        s1 = Sequence(b"a", b"MKQAEWWUGGA")   # U = selenocysteine
+        s2 = Sequence(b"b", b"MKQAEWWCGGA")
+        aligner = Aligner(threads=1)
+        alignment = aligner.align([s1, s2])
+        self.assertEqual(len(alignment), 2)
+        self.assertEqual(alignment[0].sequence, s1.sequence)
+        self.assertEqual(alignment[1].sequence, s2.sequence)
+
     def _test_famsa(self, test_case, guide_tree, tree_heuristic):
         filename = "{}.faa".format(test_case)
         records = list(_load(filename))
