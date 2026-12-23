@@ -283,7 +283,7 @@ cdef class Sequence:
                 assert extra.first < cseq.length
                 mem[extra.first] = extra.second
             for i in range(j):
-                assert j < cseq.length
+                assert i < cseq.length
                 if isalpha(mem[i]) and not cseq.uppercase[i]:
                     mem[i] = tolower(mem[i])
 
@@ -411,9 +411,10 @@ cdef class GappedSequence:
                 assert j < gseq.gapped_size
                 mem[j] = symbol
                 j += 1
-                assert j < gseq.gapped_size
-                memset(mem + j, b'-', gseq.n_gaps[i])
-                j += gseq.n_gaps[i]
+                if gseq.n_gaps[i] > 0:
+                    assert j < gseq.gapped_size
+                    memset(mem + j, b'-', gseq.n_gaps[i])
+                    j += gseq.n_gaps[i]
 
         return seq
 
