@@ -282,8 +282,8 @@ cdef class Sequence:
                 extra = &cseq.extra_symbols[i]
                 assert extra.first < cseq.length
                 mem[extra.first] = extra.second
-
             for i in range(j):
+                assert j < cseq.length
                 if isalpha(mem[i]) and not cseq.uppercase[i]:
                     mem[i] = tolower(mem[i])
 
@@ -381,27 +381,36 @@ cdef class GappedSequence:
         cdef const CGappedSequence* gseq
         cdef bytes                  seq
         cdef char*                  mem
+        cdef string                 symbols
+        cdef const pair[int, char]* extra
 
         gseq = self._gseq.get()
         seq = PyBytes_FromStringAndSize(NULL, gseq.gapped_size)
         mem = PyBytes_AsString(seq)
+        j   = 0
 
         with nogil:
+            # Decode ungapped symbols to temporary string
+            for i in range(1, gseq.size+1):
+                symbols.push_back(mapping_table[gseq.symbols[i]])
+            for i in range(gseq.extra_symbols.size()):
+                extra = &gseq.extra_symbols[i]
+                assert extra.first < gseq.size
+                symbols[extra.first] = extra.second
 
             # starting gaps
             assert j < gseq.gapped_size
             memset(mem + j, b'-', gseq.n_gaps[0])
             j += gseq.n_gaps[0]
 
+            # insert gaps and correct lowercase if needed
             for i in range(1, gseq.size+1):
-                symbol = mapping_table[gseq.symbols[i]]
-                if not gseq.uppercase[i - 1]:
-                    symbol += 32
-
+                symbol = symbols[i - 1]
+                if isalpha(symbol) and not gseq.uppercase[i - 1]:
+                    symbol = tolower(symbol)
                 assert j < gseq.gapped_size
                 mem[j] = symbol
                 j += 1
-
                 assert j < gseq.gapped_size
                 memset(mem + j, b'-', gseq.n_gaps[i])
                 j += gseq.n_gaps[i]
